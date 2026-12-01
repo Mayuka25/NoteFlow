@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | NoteFlow{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <span class="brand-icon">✦</span>
+            <h2>NoteFlow</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#" class="sidebar-link active" id="allNotesFilter">
+                <span>▤</span> All Notes
+            </a>
+
+            <a href="#" class="sidebar-link" id="pinnedFilter">
+                <span>📌</span> Pinned
+            </a>
+
+            <a href="#" class="sidebar-link" id="favouriteFilter">
+                <span>♥</span> Favourites
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="user-profile">
+
+                <div class="user-avatar">
+                    {{ name[0]|upper }}
+                </div>
+
+                <div class="user-info">
+                    <h4>{{ name }}</h4>
+                    <p>Personal Workspace</p>
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                ↪ Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main class="dashboard-main">
+
+        <!-- HEADER -->
+        <header class="dashboard-header">
+
+            <div>
+                <p class="welcome-label">YOUR PERSONAL WORKSPACE</p>
+
+                <h1>
+                    Welcome, {{ name }}! <span>✦</span>
+                </h1>
+
+                <p class="welcome-subtitle">
+                    Capture your thoughts. Organize your ideas.
+                </p>
+            </div>
+
+            <div class="header-date" id="currentDateTime"></div>
+
+        </header>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>▤ Total Notes</h3>
+                <h2 id="totalNotes">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>📌 Pinned Notes</h3>
+                <h2 id="pinnedNotes">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>♥ Favourites</h3>
+                <h2 id="favouriteNotes">0</h2>
+            </div>
+
+        </section>
+
+
+        <!-- NOTES SECTION -->
+        <section class="notes-section">
+
+            <div class="notes-toolbar">
+
+                <div class="notes-heading">
+                    <h2 id="sectionTitle">My Notes</h2>
+                    <p>Your ideas, all in one place.</p>
+                </div>
+
+                <div class="toolbar-actions">
+
+                    <input
+                        type="search"
+                        id="searchNotes"
+                        class="search-box"
+                        placeholder="⌕  Search your notes..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        class="create-note-btn"
+                        id="createNoteBtn"
+                    >
+                        ＋ New Note
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- NOTES GRID -->
+            <div class="notes-grid" id="notesGrid">
+
+                <div class="empty-state" id="emptyState">
+
+                    <div class="empty-icon">✎</div>
+
+                    <h2>Your space is waiting</h2>
+
+                    <p>
+                        Create your first note and bring your ideas to life.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="create-note-btn"
+                        id="emptyCreateBtn"
+                    >
+                        Create Your First Note
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- NOTE EDITOR MODAL -->
+
+<div class="note-modal" id="noteModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <div>
+                <h2 class="modal-title" id="modalTitle">
+                    Create New Note
+                </h2>
+            </div>
+
+            <button
+                type="button"
+                class="close-modal"
+                id="closeModal"
+            >×</button>
+
+        </div>
+
+
+        <form id="noteForm">
+
+            <input type="hidden" id="noteId">
+
+            <div class="form-group">
+
+                <label for="noteTitle">Note Title</label>
+
+                <input
+                    type="text"
+                    id="noteTitle"
+                    placeholder="Give your note a title..."
+                    maxlength="200"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="noteContent">Your Thoughts</label>
+
+                <textarea
+                    id="noteContent"
+                    placeholder="Start writing your thoughts..."
+                    rows="9"
+                    required
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="noteColor">Note Color</label>
+
+                <select id="noteColor">
+
+                    <option value="purple">Purple</option>
+                    <option value="blue">Blue</option>
+                    <option value="pink">Pink</option>
+                    <option value="green">Green</option>
+                    <option value="yellow">Yellow</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <span class="word-count" id="wordCount">
+                    0 words
+                </span>
+
+                <div class="modal-buttons">
+
+                    <button
+                        type="button"
+                        class="cancel-note"
+                        id="cancelNote"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="save-note-btn"
+                    >
+                        Save Note
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
