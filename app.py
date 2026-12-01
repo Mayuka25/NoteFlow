@@ -13,31 +13,28 @@ from sqlalchemy import inspect, text
 
 app = Flask(__name__)
 
+# ---------------- CONFIGURATION ----------------
+
 app.config["SECRET_KEY"] = os.environ.get(
     "SECRET_KEY", "noteflow-development-secret-change-this"
 )
-database_url = os.environ.get("DATABASE_URL")
-
-if database_url and database_url.startswith("postgres://"):
-    database_url = database_url.replace(
-        "postgres://", "postgresql://", 1
-    )
 
 database_url = os.environ.get("DATABASE_URL")
 
 if database_url:
-    database_url = database_url.replace(
-        "postgresql://", "postgresql+psycopg://", 1
-    )
-    database_url = database_url.replace(
-        "postgres://", "postgresql+psycopg://", 1
-    )
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://", "postgresql+psycopg://", 1
+        )
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
 
 app.config["SQLALCHEMY_DATABASE_URI"] = (
     database_url or "sqlite:///smartnotes.db"
-) = (
-    database_url or "sqlite:///smartnotes.db"
 )
+
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 
@@ -58,8 +55,10 @@ class User(db.Model):
     password = db.Column(db.String(255), nullable=False)
 
     notes = db.relationship(
-        "Note", backref="owner",
-        cascade="all, delete-orphan", lazy=True
+        "Note",
+        backref="owner",
+        cascade="all, delete-orphan",
+        lazy=True
     )
 
 
@@ -80,7 +79,8 @@ class Note(db.Model):
     favourite = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(
-        db.DateTime, default=datetime.utcnow,
+        db.DateTime,
+        default=datetime.utcnow,
         onupdate=datetime.utcnow
     )
 
@@ -111,7 +111,9 @@ def login_required(function):
         if "user_id" not in session:
             flash("Please login to continue.", "error")
             return redirect(url_for("login"))
+
         return function(*args, **kwargs)
+
     return wrapper
 
 
@@ -120,7 +122,9 @@ def api_login_required(function):
     def wrapper(*args, **kwargs):
         if "user_id" not in session:
             return jsonify({"error": "Please login again."}), 401
+
         return function(*args, **kwargs)
+
     return wrapper
 
 
@@ -143,7 +147,10 @@ def remaining_lock_time(attempt):
     if not attempt or not attempt.locked_until:
         return 0
 
-    remaining = (attempt.locked_until - datetime.utcnow()).total_seconds()
+    remaining = (
+        attempt.locked_until - datetime.utcnow()
+    ).total_seconds()
+
     return max(0, int(remaining))
 
 
@@ -180,6 +187,7 @@ def get_owned_note(note_id):
 def home():
     if "user_id" in session:
         return redirect(url_for("dashboard"))
+
     return redirect(url_for("login"))
 
 
@@ -297,6 +305,7 @@ def login():
                 f"Incorrect email or password. {remaining_attempts} attempt(s) remaining.",
                 "error"
             )
+
             return redirect(url_for("login"))
 
         attempt.attempts = 0
@@ -386,6 +395,7 @@ def manage_note(note_id):
     if request.method == "DELETE":
         db.session.delete(note)
         db.session.commit()
+
         return jsonify({"message": "Note deleted successfully."})
 
     data = request.get_json(silent=True) or {}
@@ -394,7 +404,9 @@ def manage_note(note_id):
         title = str(data["title"]).strip()
 
         if not title or len(title) > 200:
-            return jsonify({"error": "Enter a valid title (maximum 200 characters)."}), 400
+            return jsonify({
+                "error": "Enter a valid title (maximum 200 characters)."
+            }), 400
 
         note.title = title
 
@@ -430,6 +442,7 @@ def manage_note(note_id):
 def logout():
     session.clear()
     flash("You have been logged out successfully.", "success")
+
     return redirect(url_for("login"))
 
 
@@ -445,6 +458,8 @@ def internal_server_error(error):
     db.session.rollback()
     return "Something went wrong. Please try again.", 500
 
+
+# ---------------- RUN APPLICATION ----------------
 
 if __name__ == "__main__":
     app.run(debug=True)
